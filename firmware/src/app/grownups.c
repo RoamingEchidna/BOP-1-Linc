@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The grown-ups' page: hold GLO + SAVE for three seconds (hard to hit by chance). SELECT or ALGORITHM moves,
- * K1 (or PRESETS) changes; the resets want SAVE held for three seconds, each on its own; HOME closes (and
- * keeps it). Part of ui.c. */
+ * K1 (or PRESETS) changes; white keys 2, 3 and 4 show or hide Make, Lab and Games (a shown door's key is
+ * lit, a hidden one's dark; Play's glows dim, as Play always shows); the resets want SAVE held for three
+ * seconds, each on its own; HOME closes (and keeps it). Part of ui.c. */
 
-enum { GU_DOORS, GU_VOLCAP, GU_LIGHTS, GU_SCREEN, GU_SLEEP, GU_IDLE, GU_START, GU_SAFE, GU_MIDIOUT, GU_MIDICH,
-       GU_CLOCK, GU_TUNE, GU_RSONGS, GU_RFRIENDS, GU_RBOOK, GU_ABOUT, NGU };
-static const char *const GU_NAME[NGU] = {"Doors shown", "Volume cap", "Lights", "Screen", "Sleep timer", "Idle",
-                                         "At power-on", "Lab squeals", "Keys to USB MIDI", "MIDI channel",
+enum { GU_DMAKE, GU_DLAB, GU_DGAMES, GU_VOLCAP, GU_LIGHTS, GU_SCREEN, GU_SLEEP, GU_IDLE, GU_START, GU_SAFE,
+       GU_MIDIOUT, GU_MIDICH, GU_CLOCK, GU_TUNE, GU_RSONGS, GU_RFRIENDS, GU_RBOOK, GU_ABOUT, NGU };
+static const char *const GU_NAME[NGU] = {"Make door", "Lab door", "Games door", "Volume cap", "Lights", "Screen",
+                                         "Sleep timer", "Idle", "At power-on", "Lab squeals", "Keys to USB MIDI",
+                                         "MIDI channel",
                                          "MIDI clock", "Tune", "Reset: songs", "Reset: My Friends",
                                          "Reset: sticker book", "About"};
 static uint8_t gu_sel, gu_top, gu_done;
@@ -21,18 +23,24 @@ static void gu_open(void)
     gu_sel = gu_top = 0;
     gu_done = 0;
 }
-static int doors_level(void)
+/* the door a row shows or hides: Make, Lab, Games (Play always shows) */
+static int gu_door(int row) { return row == GU_DMAKE ? D_MAKE : row == GU_DLAB ? D_LAB : D_GAMES; }
+static void door_set(int d, int on)
 {
-    return glob.doors == 1u ? 0 : glob.doors == (1u | 1u << D_GAMES) ? 1 : glob.doors == (1u | 1u << D_GAMES | 1u << D_MAKE) ? 2 : 3;
+    if (d == D_PLAY)
+        return;
+    if (on)
+        glob.doors |= (uint8_t)DOOR_BIT(d);
+    else
+        glob.doors &= (uint8_t)~DOOR_BIT(d);
+    mark_glob();
 }
 static void gu_value(int row, char *b)
 {
     switch (row) {
-    case GU_DOORS: {
-        static const char *const T[4] = {"Play only", "+ Games", "+ Make", "all four"};
-        scpy(b, T[doors_level()], 16);
-        break;
-    }
+    case GU_DMAKE:
+    case GU_DLAB:
+    case GU_DGAMES: scpy(b, glob.doors >> gu_door(row) & 1u ? "shown" : "hidden", 16); break;
     case GU_VOLCAP: itoa_u((uint32_t)en_glob.v[G_VOLCAP], b); scpy(b + slen(b), " %", 3); break;
     case GU_LIGHTS: {
         static const char *const T[3] = {"full", "calm", "off"};
@@ -73,11 +81,9 @@ static void gu_value(int row, char *b)
 static void gu_change(int row, int d)
 {
     switch (row) {
-    case GU_DOORS: {
-        static const uint8_t M[4] = {1u, 1u | 1u << D_GAMES, 1u | 1u << D_GAMES | 1u << D_MAKE, 15u};
-        glob.doors = M[bump(doors_level(), d, 0, 3)];
-        break;
-    }
+    case GU_DMAKE:
+    case GU_DLAB:
+    case GU_DGAMES: door_set(gu_door(row), d > 0); return;
     case GU_VOLCAP: en_glob.v[G_VOLCAP] = (int16_t)bump(en_glob.v[G_VOLCAP], 5 * d, 10, 100); break;
     case GU_LIGHTS: glob.lights = (uint8_t)bump(glob.lights, d, 0, 2); break;
     case GU_SCREEN: glob.bright = (uint8_t)bump(glob.bright, d, 1, 4); break;
@@ -106,7 +112,15 @@ static void gu_button(int b)
         door_go(glob.doors >> ui.door & 1u ? ui.door : D_PLAY);
     }
 }
-static void gu_key(int k) { (void)k; }
+static void gu_key(int k)
+{
+    int w = white_of(k);                          /* white keys 2-4 (Make, Lab, Games): show or hide */
+    if (w < D_MAKE || w > D_GAMES)
+        return;
+    door_set(w, !(glob.doors >> w & 1u));
+    gu_done = 0;
+    en_pad(PAD_POP, 0);
+}
 static void gu_enc(int r, int d)
 {
     if (r == EN_SELECT || r == EN_ALGO) {

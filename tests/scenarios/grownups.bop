@@ -1,4 +1,4 @@
-# The grown-ups' page: the combo, Play only, the volume cap, calm lights, a reset held, HOME keeps it
+# The grown-ups' page: the combo, the door rows and keys (to Play only), the volume cap, calm lights, a reset held, HOME keeps it
 wait 400
 press GLO
 press SAVE
@@ -8,7 +8,16 @@ release GLO
 wait 100
 expect gu 1
 shot page.png
-turn K1 -3
+# the door rows: K1 hides Make, Lab and Games one by one (Play stays)
+turn K1 -1
+turn SELECT 1
+turn K1 -1
+turn SELECT 1
+turn K1 -1
+# white keys 2-4 toggle them too; key 1 (Play) does nothing: Lab shown, then hidden again
+tapkey w2
+tapkey w0
+tapkey w2
 expect home 0
 turn SELECT 1
 turn K1 -4
