@@ -1,0 +1,64 @@
+# Checks the original BOP-1 project (devrvega/BOP-1) once a month.
+# If it has new commits, this opens a pull request into this fork's main branch.
+# Nothing is merged automatically: review the pull request, then merge it yourself.
+name: Monthly upstream check
+
+on:
+  schedule:
+    - cron: "17 14 1 * *"   # 14:17 UTC on the 1st of each month
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  UPSTREAM: devrvega/BOP-1
+  UPSTREAM_BRANCH: main
+  BASE_BRANCH: main
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get this fork
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          fetch-depth: 0
+
+      - name: Get the original project
+        run: |
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch upstream "${UPSTREAM_BRANCH}"
+
+      - name: Count new commits
+        id: count
+        run: |
+          n=$(git rev-list --count "HEAD..upstream/${UPSTREAM_BRANCH}")
+          echo "new=$n" >> "$GITHUB_OUTPUT"
+          echo "The original project has $n commit(s) that this fork does not have."
+
+      - name: Open a pull request
+        if: steps.count.outputs.new != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW: ${{ steps.count.outputs.new }}
+        run: |
+          owner="${UPSTREAM%%/*}"
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" \
+                 --head "${owner}:${UPSTREAM_BRANCH}" --state open --json number --jq 'length')
+          if [ "$open" != "0" ]; then
+            echo "A pull request for these updates is already open. Nothing to do."
+            exit 0
+          fi
+          gh pr create --repo "$GITHUB_REPOSITORY" \
+            --base "$BASE_BRANCH" \
+            --head "${owner}:${UPSTREAM_BRANCH}" \
+            --title "Updates from ${UPSTREAM} (${NEW} new commits)" \
+            --body "The monthly check found ${NEW} new commit(s) in ${UPSTREAM}.
+
+          Before you merge:
+          1. Read the changes, especially in firmware/src/app/grownups.c and ui.c (our door changes).
+          2. If GitHub shows a conflict, resolve it before you merge.
+          3. Test in the browser emulator before you flash the FM-1."
