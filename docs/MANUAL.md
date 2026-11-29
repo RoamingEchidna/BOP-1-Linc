@@ -74,7 +74,7 @@ paper: a picture for each button and knob (what it does in Play), and the eleven
 
 1. Turn MASTER (the volume, top left) to the middle.
 2. Hold **GLO** and **SAVE** together for three seconds: the grown-ups' page opens. For a child of three or
-   four, set **Doors shown** to **Play only** (then HOME does nothing and they can't get lost). Check the
+   four, hide the **Make**, **Lab** and **Games** doors (then HOME does nothing and they can't get lost). Check the
    **Volume cap** (70 % to start). Press **HOME** to close it.
 3. That's all. Everything else is there to be found.
 
@@ -318,11 +318,15 @@ grown-ups' page can reset it).
 ## 10. The grown-ups' page
 
 Hold **GLO** and **SAVE** together for three seconds. **SELECT** (or ALGORITHM) moves, **knob 1** (or
-PRESETS) changes, **HOME** closes it and keeps the settings.
+PRESETS) changes, **HOME** closes it and keeps the settings. White keys **2**, **3** and **4** show or hide
+Make, Lab and Games at once: a shown door's key is lit, a hidden one's dark, and key 1 (Play, always shown)
+glows dim.
 
 | Setting | Choices | |
 |---|---|---|
-| Doors shown | Play only, + Games, + Make, all four | Play only: HOME does nothing |
+| Make door | shown, hidden | Also white key 2 |
+| Lab door | shown, hidden | Also white key 3 |
+| Games door | shown, hidden | Also white key 4. With all three hidden, HOME does nothing |
 | Volume cap | 10–100 % (70 %) | The most the output can ever reach, whatever MASTER says |
 | Lights | full, calm, off | Calm: no flashes, no chases, no button pulses; off: only PLAY |
 | Screen | 1–4 | Brightness |
