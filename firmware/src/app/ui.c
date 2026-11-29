@@ -741,6 +741,10 @@ static void leds(void)
     int i;
     if (ui.gu) {
         b = 1u << B_GLO | 1u << B_SAVE;
+        dk |= 1u << WHITE_KEY[D_PLAY];            /* Play always shows: dim */
+        for (i = D_MAKE; i < ND; i++)             /* a shown door's key lit, a hidden one's dark */
+            if (glob.doors >> i & 1u)
+                k |= 1u << WHITE_KEY[i];
     } else if (ui.home) {
         for (i = 0; i < ND; i++)
             if (glob.doors >> i & 1u)
@@ -763,7 +767,7 @@ static void leds(void)
                 dk |= 1u << WHITE_KEY[x - 1];
         }
     }
-    if (glob.lights == 2) {                       /* off: PLAY alone */
+    if (glob.lights == 2 && !ui.gu) {             /* off: PLAY alone (the grown-ups' page keeps its keys) */
         b &= 1u << B_PLAY;
         k = db = dk = 0;
     }

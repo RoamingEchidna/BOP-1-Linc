@@ -283,8 +283,9 @@ def guide_page():
             ("Help", "Hold any button for a second: a card says what it does there."),
             ("Oops", "EDIT undoes; held two seconds it clears (a ring fills first). Nothing is deleted with a tap."),
             ("Keeping songs", "SAVE, then a white key: eight places. Songs, My Friends and stickers stay when it is off."),
-            ("Grown-ups' page", "Hold GLO and SAVE together for three seconds. SELECT moves, knob 1 changes, HOME closes."),
-            ("For the youngest", "Grown-ups' page: Doors shown: Play only. Then HOME does nothing and nobody gets lost."),
+            ("Grown-ups' page", "Hold GLO and SAVE together for three seconds. SELECT moves, knob 1 changes, HOME closes. "
+                                "White keys 2-4 show or hide Make, Lab and Games (lit: shown)."),
+            ("For the youngest", "Grown-ups' page: hide the Make, Lab and Games doors. Then HOME does nothing and nobody gets lost."),
             ("Safety", "A volume cap (default 70 %), a limiter that never lets the output past it, no squeals in Play and Make, "
                        "flashes at most three a second (none with Lights: calm)."),
             ("Bedtime", "Sleep timer: the music stops and the screen dims after 5-30 minutes; pick the Lullaby style first."),

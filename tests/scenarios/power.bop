@@ -12,7 +12,7 @@ wait 3100
 release SAVE
 release GLO
 expect gu 1
-turn SELECT 2
+turn SELECT 4
 turn K1 1
 turn SELECT 2
 turn K1 1
