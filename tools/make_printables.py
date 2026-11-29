@@ -263,7 +263,7 @@ def lessons_page():
             "firmware checks; finishing one puts a sticker in its sticker book. Below, for each one: what it teaches, its "
             "cards, the try-it, an activity without the FM-1, and the real words. Ages 9 and up; younger ones with help.</p>"]
     for i, (title, teaches, cards, try_it, activity, words) in enumerate(LESSONS):
-        if i and i % 3 == 0:
+        if i and i % 2 == 0:              # two lessons a page
             body.append('<div class="break"></div>')
         body.append(f'<div class="card"><span class="n">{i + 1}</span><h2>{html.escape(title)}</h2><p>{html.escape(teaches)}</p>')
         body.append("<h3>On the FM-1</h3><ol>" + "".join(f"<li>{html.escape(c)}</li>" for c in cards) +
